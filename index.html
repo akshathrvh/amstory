@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Played Cupid?</title>
+<meta name="claude:search" content="A phone game for a wedding detective hunt in a Chettinadu-style palace: players see every clue station on an illustrated floor plan with tiled floors, plants and a courtyard pool and a round fountain outside, hover or tap a station to read a sticky note with the task, type the station's code into the note to reveal the clue, cross out suspects, places and items on a Cluedo-style list and press solve to check their answer. Bright red, blue, orange and green palette with cream panels on dark maroon, framed like a painted palace wall with orange frames and flower tiles, small ochre numbers, sticky notes and a cheerful reveal page with photo frames.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Caveat:wght@500;700&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#3f0d19;--ink:#fffaf4;--soft:#e9cfc9;--rasp:#fb2e39;--rasp2:#fffaf4;--line:#7a3543;--card:#fffaf4;--gold:#fea60e;--blue:#1299fb;--green:#91e17d;--teak:#2b1a1c}
+html{background:#3f0d19}
+/* light panels on the maroon page: dark text inside */
+.steps>li,.teamform,.col,.orgBox,.winTicket,.solveBar,nav.tabs,#modalCard,.trio div,.answer div,.hero,.stairs,.codes div{--ink:#2b1a1c;--soft:#6a5658;--rasp2:#2b1a1c;--line:#e6d6c8}
+.steps>li,.teamform,.col,.orgBox,.winTicket,nav.tabs,#modalCard{color:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Marcellus",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:10px 18px;background:var(--rasp);color:#fff;font-weight:700;letter-spacing:.01em}
+button.ghost{background:transparent;color:var(--rasp2);border:1.5px solid currentColor}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.small{font-size:13px;color:var(--soft)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tileband{height:24px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23fffaf4%22/%3E%3Cpath%20d%3D%22M12%201%2023%2012%2012%2023%201%2012z%22%20fill%3D%22%231299fb%22/%3E%3Cpath%20d%3D%22M12%206%2018%2012%2012%2018%206%2012z%22%20fill%3D%22%23fea60e%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222.6%22%20fill%3D%22%23fb2e39%22/%3E%3Cpath%20d%3D%22M0%200h6L0%206zM24%200v6l-6-6zM0%2024v-6l6%206zM24%2024h-6l6-6z%22%20fill%3D%22%2391e17d%22/%3E%3C/svg%3E") center/24px 24px repeat-x}
+</style>
+<header class="banner" aria-hidden="true"></header>
+
+<!-- START -->
+<style>
+#v-start .hero,#v-win .hero{position:relative}
+
+#v-start .hero{background:var(--gold);color:var(--ink);padding:28px 0 46px}
+#v-start .hero h1{font-size:clamp(36px,9vw,52px)}
+#v-start .hero p{max-width:34em;margin:12px 0 0;font-size:17px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.trio div{background:#ffffff1c;border-radius:14px;padding:12px;text-align:center}
+.trio strong{display:block;font-family:"Marcellus",serif;font-size:26px;font-weight:400}
+.trio span{font-size:13px}
+.trio div:nth-child(1){background:var(--rasp);color:#fff}.trio div:nth-child(2){background:var(--blue);color:var(--ink)}.trio div:nth-child(3){background:var(--green);color:var(--ink)}
+.trio div:nth-child(1) span{font-weight:600}
+.steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px}
+.steps>li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.steps>li>b{width:34px;height:34px;margin:2px 0 0 4px;border-radius:50%;background:var(--gold);color:#2b1a1c;display:grid;place-items:center;font:700 15px Figtree,sans-serif}
+.steps h3{font-size:20px;margin-bottom:2px}
+.steps p{margin:0;color:var(--soft)}
+.stops{list-style:none;margin:10px 0 4px;padding:0;display:grid;gap:7px}
+.stops li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start;line-height:1.3}
+.stops i{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2b1a1c;display:grid;place-items:center;font:700 12px Figtree,sans-serif}
+.stops span{font-weight:600}.stops em{font-style:normal;font-weight:400;font-size:14px;color:var(--soft)}
+.teamform{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.teamform label{font-weight:600;font-size:14px}
+</style>
+<section id="v-start" class="view">
+  <div class="hero"><div class="wrap">
+    <h1>A love story needs detectives</h1>
+    <p id="introTxt">A few years ago Akshath and Marina found each other. Your job is to find out <b>who</b> was there, <b>what</b> item was part of the start of their relationship and <b>where</b> it happened.</p>
+    <div class="trio"><div><strong>Who?</strong><span>6 suspects</span></div><div><strong>What?</strong><span>6 items</span></div><div><strong>Where?</strong><span>6 places</span></div></div>
+  </div></div>
+  <div class="tileband"></div>
+  <div class="wrap">
+    <ol class="steps">
+      <li><b>1</b><div><h3>Form a team</h3><p>2 to 8 detectives, one phone is enough. Give your team a name below.</p></div></li>
+      <li><b>2</b><div><h3>Visit the stations</h3><p>The map shows all 8 clue stations. Go in any order. Tap a station to see what to do there.</p><ul class="stops" id="stops"></ul></div></li>
+      <li><b>3</b><div><h3>Unlock the clue</h3><p>Every station gives you a code. Type it into the station's note and the clue appears.</p></div></li>
+      <li><b>4</b><div><h3>Cross out suspects</h3><p>Each clue rules something out. Cross it off on the suspect list until one who, one what and one where are left.</p></div></li>
+      <li><b>5</b><div><h3>Solve the case</h3><p>Press Solve at the bottom of the suspect list. Wrong? You'll get a hint where to look again.</p></div></li>
+    </ol>
+    <form class="teamform" id="teamForm">
+      <label for="teamName">Team name</label>
+      <input id="teamName" placeholder="e.g. The Love Bureau" maxlength="40" autocomplete="off">
+      <label for="teamMembers">Detectives (optional)</label>
+      <input id="teamMembers" placeholder="Names of everyone in your team" maxlength="160" autocomplete="off">
+      <button type="submit" id="startBtn">Start the investigation</button>
+      <button type="button" class="ghost" id="restartBtn" hidden>Restart the game</button>
+    </form>
+    <p class="small" style="text-align:center;margin-top:28px"><a href="#org" style="color:var(--soft)">Organizer</a></p>
+  </div>
+</section>
+
+<!-- MAP -->
+<style>
+.view h2{font-size:32px;margin:6px 0 4px}
+.stairs{cursor:pointer}
+.stairs rect.hit{fill:var(--blue);stroke:#fffaf4;stroke-width:3}
+.stairs:hover rect.hit,.stairs:focus rect.hit{fill:#53b6fd}
+.stairs .st{font:700 11px Figtree,sans-serif;fill:var(--ink)}
+.stairs .mini circle{fill:var(--gold)}
+.stairs .mini text{font:700 11.25px Figtree,sans-serif;fill:#2b1a1c;text-anchor:middle;dominant-baseline:central}
+.stairs .mini.done circle{fill:var(--green)}
+#mapWrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
+#mapWrap #mapSvg,#mapSvg svg{display:block;width:100%;height:100%}
+
+.wall{stroke:#fffaf4;stroke-width:3;stroke-linejoin:round}
+.rl{font:400 13px Marcellus,Georgia,serif;fill:#2b1a1c;text-anchor:middle}
+.plate{fill:#fffaf4;stroke:#2b1a1c;stroke-width:1}
+.door{fill:#a5602c}
+.pin{cursor:pointer}
+.pin circle{fill:var(--gold);transition:r .15s}
+.pin circle.tap{fill:transparent}
+.pin circle.dot{stroke:#fffaf4;stroke-width:2.5;filter:drop-shadow(0 0 1px #2b1a1c)}
+.pin:hover circle.dot,.pin.on circle.dot{r:15.5}
+.pin circle.walk{fill:none;stroke:var(--rasp);stroke-width:2.6;stroke-dasharray:.1 5.2;stroke-linecap:round}
+.pin.done circle.dot{fill:var(--green)}
+.pin text{font:700 15px Figtree,sans-serif;fill:#2b1a1c;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin .lbl{font:700 10px Figtree,sans-serif;fill:var(--ink)}
+/* sticky-note popover */
+.pop{position:absolute;z-index:15;width:250px;max-width:calc(100% - 16px);padding:26px 14px 14px;font-family:Caveat,cursive;font-size:22px;line-height:1.15;color:#2b1a1c;box-shadow:3px 8px 18px #0005;animation:popIn .18s ease-out}
+.pop::before{content:"";position:absolute;top:7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9aa0,#fb2e39 60%,#a3101a);box-shadow:1px 2px 2px #0005}
+@keyframes popIn{from{opacity:0;transform:translateY(6px) rotate(0)}}
+.pop small{display:block;font-family:Figtree,sans-serif;font-size:11px;font-weight:800;opacity:.65;margin-bottom:4px}
+.pop .x{position:absolute;top:2px;right:2px;min-height:36px;width:36px;padding:0;background:transparent;color:#2b1a1c;font-size:22px;line-height:1}
+.pop form{display:flex;gap:6px;margin-top:10px}
+.pop input{font-family:Figtree,sans-serif;min-height:42px;border-color:#2b1a1c30;background:#fffc;color:#2b1a1c;padding:6px 10px}
+.pop form button{font-family:Figtree,sans-serif;min-height:42px;padding:6px 12px;flex:none}
+.pop .err{font-family:Figtree,sans-serif;font-size:13px;font-weight:700;color:#2b1a1c;min-height:18px;margin-top:4px}
+.pop .nx{margin-top:10px;padding-top:8px;border-top:2px dashed #2b1a1c40;font-size:19px}
+.pop .ok{font-family:Figtree,sans-serif;font-size:12px;font-weight:800;color:#2b1a1c;margin-bottom:6px}
+.pop .ph{font-family:Figtree,sans-serif;font-size:14px;margin-top:10px;width:100%;background:transparent;color:#2b1a1c;border:1.5px solid #2b1a1c;min-height:40px}
+.cipher{font-size:26px;letter-spacing:.12em;text-align:center;font-family:"Segoe UI Symbol","Apple Symbols",sans-serif;word-break:break-word;margin:6px 0}
+.ckey{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:6px 0;font-family:Figtree,sans-serif;font-size:12px;text-align:center}
+.ckey div{background:#ffffff90;border-radius:5px;padding:2px 0}
+.ckey b{display:block;font-size:16px;font-family:"Segoe UI Symbol","Apple Symbols",sans-serif}
+</style>
+<section id="v-map" class="view" hidden><div class="wrap">
+  <div id="mapWrap"><div id="mapSvg"></div><div id="pop" class="pop" hidden></div></div>
+</div></section>
+
+<!-- SUSPECTS -->
+<style>
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px}
+.col h3{font-size:22px;text-align:center;color:var(--rasp2);margin-bottom:8px}
+.col{overflow:hidden}.col h3{margin:-10px -8px 10px;padding:12px 4px;color:#fff;background:var(--rasp)}
+.col:nth-child(2) h3{background:var(--blue);color:var(--ink)}.col:nth-child(3) h3{background:var(--green);color:var(--ink)}
+.item{display:flex;align-items:center;width:100%;min-height:48px;margin-bottom:6px;padding:6px 8px;border-radius:10px;background:#f6e9dc;color:var(--ink);border:2px solid transparent;font-weight:600;font-size:14px;text-align:left;line-height:1.2}
+.item.x{color:var(--soft);text-decoration:line-through 2px var(--rasp);opacity:.6}
+.solveBar{margin-top:16px;background:var(--gold);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:10px}
+.solveBar p{margin:0}
+.solveBar button{background:var(--rasp);color:#fff;font-weight:700;font-size:17px;min-height:52px}
+@media(max-width:420px){.item{font-size:13px;padding:6px}}
+</style>
+<section id="v-sus" class="view" hidden><div class="wrap">
+  <div class="grid3" id="grid"></div>
+  <div class="solveBar">
+    <p id="leftTxt">Cross out until one is left in each column.</p>
+    <button id="solveBtn">Solve</button>
+  </div>
+</div></section>
+
+<!-- RESULT -->
+<style>
+#v-win .hero{background:var(--gold);color:var(--ink);padding:30px 0 44px;text-align:center}
+#v-win .hero h2{font-size:clamp(32px,8vw,48px);margin:0}
+#v-win .hero p{font-size:18px;margin:10px 0 0}
+.answer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.answer div:nth-child(1){background:var(--rasp)!important;color:#fff!important}.answer div:nth-child(2){background:var(--blue)!important}
+.answer div{background:var(--green);color:#2b1a1c;border-radius:14px;padding:10px 6px}
+.answer b{display:block;font-size:12px}
+.answer span{font-family:Caveat,cursive;font-size:24px;line-height:1}
+.story{font-size:18px;max-width:36em}
+.story p{margin:0 0 14px}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.photos figure{margin:0;background:#fff;padding:8px 8px 30px;box-shadow:0 4px 12px #0002;position:relative}
+.photos figure:nth-child(odd){transform:rotate(-2deg)}.photos figure:nth-child(even){transform:rotate(2deg)}
+.photos .frame{aspect-ratio:4/3;border:2px dashed #fea60e;display:grid;place-items:center;text-align:center;color:#6a5658;font-size:13px;padding:8px;background:#fffaf4}
+.photos figcaption{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-family:Caveat,cursive;font-size:18px;color:#2b1a1c}
+.winTicket{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:14px;margin-top:8px}
+</style>
+<section id="v-win" class="view" hidden>
+  <div class="hero"><div class="wrap">
+    <h2>Congratulations, you’ve cracked the clues! 🥳🔍</h2>
+    <div class="answer"><div><b>WHO</b><span id="wWho"></span></div><div><b>WHAT</b><span id="wWhat"></span></div><div><b>WHERE</b><span id="wWhere"></span></div></div>
+  </div></div>
+  <div class="tileband"></div>
+  <div class="wrap">
+    <div class="story">
+      <p><b>Now, let’s take you back to where it all began…</b></p>
+      <p>It all started when Akshath invited Marina on a trip with another friend. They rented a car in Germany and set off on a little adventure to Czechia. It was quite a memorable trip as it was Marina’s very first time driving since getting her licence!</p>
+      <p>After exploring the beautiful streets of Prague, they made a stop on the way back in a charming little town called <b>Karlovy Vary</b>. Little did they know that this picturesque town was famous for its mineral-rich healing waters!</p>
+      <p>As they wandered around, they noticed dozens of little taps scattered throughout the town, with people filling up special porcelain cups and happily sipping the water. Naturally, they had to give it a try! They bought a cup of their own, took a sip… and were greeted by the taste of rotten eggs!</p>
+      <p>But they didn’t give up. After sampling water from several different springs, they soon became self-proclaimed <i>mineral water connoisseurs</i>, confidently identifying the subtle differences between the various mineral compositions. Who knew a road trip could turn into a tasting adventure?</p>
+      <p>On the journey back home from Germany, they found themselves on a six-hour bus ride. They talked throughout and got to know each other so much better along the way.</p>
+      <p><b>That bus ride marked the beginning of their friendship — and the first chapter of their story together. ❤️</b></p>
+    </div>
+    <div class="photos">
+      <figure><div class="frame">Photo placeholder</div><figcaption>The friends trip</figcaption></figure>
+      <figure><div class="frame">Photo placeholder</div><figcaption>Prague</figcaption></figure>
+      <figure><div class="frame">Photo placeholder</div><figcaption>Karlovy Vary</figcaption></figure>
+      <figure><div class="frame">Photo placeholder</div><figcaption>On the bus</figcaption></figure>
+    </div>
+    <div class="winTicket" id="winTicket"></div>
+    <p style="margin-top:16px"><a href="#map" style="color:var(--rasp2);font-weight:700">Back to the stations</a></p>
+  </div>
+</section>
+
+<!-- ORGANIZER -->
+<style>
+.orgBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;display:grid;gap:10px}
+.res{width:100%;border-collapse:collapse;font-size:14px}
+.res th,.res td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.res td.y{color:#2b1a1c;font-weight:700}.res td.n{color:var(--rasp2);font-weight:700}
+.scroll{overflow-x:auto}
+select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);color:var(--ink);font-size:16px}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:14px}
+.codes div{background:#fff;color:#2b1a1c;border-radius:14px;padding:14px;text-align:center;border:1px solid var(--line);font-size:14px}
+.codes i{display:block;font-style:normal;font-weight:800;color:var(--rasp)}
+.codes b{display:block;font-size:20px;margin:6px 0}
+</style>
+<section id="v-org" class="view" hidden><div class="wrap">
+  <h2>Organizer</h2>
+  <form class="orgBox" id="pinForm">
+    <label for="orgPin">Organizer PIN</label>
+    <input id="orgPin" inputmode="numeric" autocomplete="off">
+    <button type="submit">Open</button>
+    <p class="small" id="pinMsg"></p>
+  </form>
+  <div id="orgPanel" hidden>
+    <div class="orgBox">
+      <strong>Solution: <span id="solTxt"></span></strong>
+      <p class="small">Print each code on a small sign for its station, or brief the people who say it out loud.</p>
+      <button class="ghost" id="resetBtn" type="button">Reset this phone's game</button>
+    </div>
+    <div class="orgBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:20px">Results <span id="resCount"></span></strong><button id="xlsBtn" type="button">Download Excel</button></div>
+      <p class="small" id="resMsg">Loading results…</p>
+      <div class="scroll"><table class="res"><thead><tr><th>Time</th><th>Team</th><th>Members</th><th>Who</th><th>What</th><th>Where</th><th>Correct</th></tr></thead><tbody id="resBody"></tbody></table></div>
+    </div>
+    <form class="orgBox" id="deskForm">
+      <strong style="font-size:20px">Record a team at the desk</strong>
+      <p class="small">For teams whose phone couldn't save automatically: copy what their result screen shows.</p>
+      <label for="dTeam">Team name</label><input id="dTeam" maxlength="40" autocomplete="off">
+      <label for="dMembers">Members</label><input id="dMembers" maxlength="160" autocomplete="off">
+      <label for="dWho">Who</label><select id="dWho"></select>
+      <label for="dWhat">What</label><select id="dWhat"></select>
+      <label for="dWhere">Where</label><select id="dWhere"></select>
+      <button type="submit">Save result</button>
+      <p class="small" id="deskMsg" role="status"></p>
+    </form>
+    <div class="codes" id="codes"></div>
+  </div>
+</div></section>
+
+<!-- NAV -->
+<style>
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:30}
+nav.tabs{background:var(--card);display:grid;grid-template-columns:58px repeat(2,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px 4px;height:52px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:700}
+nav.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a[aria-current=page]{color:var(--ink);box-shadow:inset 0 4px var(--rasp)}
+</style>
+<div class="foot"><div class="banner" aria-hidden="true"></div>
+<nav class="tabs" id="tabs" hidden>
+  <a href="#start" class="home" aria-label="Home, back to the first page" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg></a>
+  <a href="#map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Stations</a>
+  <a href="#suspects"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/><path d="m16 15 4 4M20 15l-4 4"/></svg>Suspects &amp; solve</a>
+</nav>
+</div>
+
+<!-- MODAL -->
+<style>
+#modal{position:fixed;inset:0;z-index:50;background:#1a0c12cc;display:grid;place-items:center;padding:16px}
+#modalCard{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--card);border-radius:20px;padding:20px}
+#modalCard h3{font-size:30px}
+#modalCard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#modalCard .acts button{flex:1}
+.hint{background:light-dark(#fff1c9,#3a2f10);border-radius:12px;padding:10px 12px;margin-top:10px}
+</style>
+<div id="modal" hidden role="dialog" aria-modal="true"><div id="modalCard"></div></div>
+
+<!-- THEME: painted wall panels of Agaram Palace (orange frame, red inner line, green flower tiles, blue edging) -->
+<style>
+:root{--frieze:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22140%22%20height%3D%2240%22%20viewBox%3D%220%200%20140%2040%22%3E%3Crect%20width%3D%22140%22%20height%3D%2240%22%20fill%3D%22%23fffaf4%22/%3E%3Cpath%20d%3D%22M0%200h140v3H0zM0%2037h140v3H0z%22%20fill%3D%22%231299fb%22/%3E%3Crect%20x%3D%227.75%22%20y%3D%227.75%22%20width%3D%2224.5%22%20height%3D%2224.5%22%20fill%3D%22%23fffaf4%22%20stroke%3D%22%2391e17d%22%20stroke-width%3D%223.5%22/%3E%3Cg%20transform%3D%22translate%2820%2020%29%20scale%280.86%29%22%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%2845%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28135%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28225%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28315%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20rx%3D%222.8%22%20ry%3D%223.8%22%20fill%3D%22%23fb2e39%22/%3E%3C/g%3E%3Cpath%20d%3D%22M52%208H122Q123%2014%20129%2015V25Q123%2026%20122%2032H52Q51%2026%2045%2025V15Q51%2014%2052%208z%22%20fill%3D%22none%22%20stroke%3D%22%23fea60e%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M59%2014H115L120%2019V21L115%2026H59L54%2021V19z%22%20fill%3D%22none%22%20stroke%3D%22%23fb2e39%22%20stroke-width%3D%222.4%22/%3E%3C/svg%3E");--frame:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2248%22%20height%3D%2248%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M12%202H36Q37%2011%2046%2012V36Q37%2037%2036%2046H12Q11%2037%202%2036V12Q11%2011%2012%202z%22%20fill%3D%22%23fffaf4%22%20stroke%3D%22%23fea60e%22%20stroke-width%3D%223.4%22/%3E%3C/svg%3E");--frame2:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2272%22%20height%3D%2272%22%20viewBox%3D%220%200%2072%2072%22%3E%3Cpath%20d%3D%22M14.5%202.5H57.5Q58.5%2013.5%2069.5%2014.5V57.5Q58.5%2058.5%2057.5%2069.5H14.5Q13.5%2058.5%202.5%2057.5V14.5Q13.5%2013.5%2014.5%202.5z%22%20fill%3D%22%23fffaf4%22%20stroke%3D%22%23fea60e%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M21%2011H51L61%2021V51L51%2061H21L11%2051V21z%22%20fill%3D%22none%22%20stroke%3D%22%23fb2e39%22%20stroke-width%3D%222.4%22/%3E%3C/svg%3E");--octo:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20d%3D%22M11.5%201.5H28.5L38.5%2011.5V28.5L28.5%2038.5H11.5L1.5%2028.5V11.5z%22%20fill%3D%22none%22%20stroke%3D%22%23fb2e39%22%20stroke-width%3D%222%22/%3E%3C/svg%3E");--flower:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20x%3D%221.75%22%20y%3D%221.75%22%20width%3D%2236.5%22%20height%3D%2236.5%22%20fill%3D%22%23fffaf4%22%20stroke%3D%22%2391e17d%22%20stroke-width%3D%223.5%22/%3E%3Cg%20transform%3D%22translate%2820%2020%29%20scale%281.2%29%22%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%2845%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28135%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28225%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28315%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20rx%3D%222.8%22%20ry%3D%223.8%22%20fill%3D%22%23fb2e39%22/%3E%3C/g%3E%3C/svg%3E");--flowernum:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20x%3D%221.75%22%20y%3D%221.75%22%20width%3D%2236.5%22%20height%3D%2236.5%22%20fill%3D%22%23fffaf4%22%20stroke%3D%22%2391e17d%22%20stroke-width%3D%223.5%22/%3E%3Cg%20transform%3D%22translate%2820%2020%29%20scale%281.2%29%22%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%2845%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28135%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28225%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%220%22%20rx%3D%226.4%22%20ry%3D%225%22%20transform%3D%22rotate%28315%29%22%20fill%3D%22%23fea60e%22%20stroke%3D%22%23d98200%22%20stroke-width%3D%22.7%22/%3E%3Ccircle%20r%3D%225.6%22%20fill%3D%22%23fb2e39%22/%3E%3C/g%3E%3C/svg%3E")}
+.tileband{display:none}
+.steps>li,.teamform,.orgBox,.winTicket,.codes div{background:none;border:14px solid transparent;border-image:var(--frame) 16 fill/14px stretch;border-radius:0;padding:2px 4px}
+.teamform,.orgBox,.winTicket{padding:6px}
+.solveBar,#modalCard{background:none;color:var(--ink);border:22px solid transparent;border-image:var(--frame2) 22 fill/22px stretch;border-radius:0;padding:2px}
+#v-start .hero,#v-win .hero{background:none;padding:18px 0 0}
+#v-start .hero .wrap,#v-win .hero .wrap{width:calc(100% - 24px);max-width:736px;border:24px solid transparent;border-image:var(--frame2) 22 fill/24px stretch;padding:8px 2px 10px;text-align:center}
+#v-start .hero h1,#v-win .hero h2{font-size:clamp(28px,7.6vw,48px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+#v-start .hero h1::before,#v-start .hero h1::after,#v-win .hero h2::before,#v-win .hero h2::after{content:"";width:clamp(38px,10vw,64px);aspect-ratio:1;background:var(--flower) center/contain no-repeat}
+#v-start .hero p{margin:16px auto 0}
+.trio div,.answer div{border-radius:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+.steps>li>b{width:44px!important;height:44px!important;margin:0!important;border-radius:0!important;background:var(--flowernum) center/contain no-repeat!important;color:#fff!important;font-size:14px!important}
+#v-map .wrap{padding:0;max-width:560px}
+#mapWrap{background:none;border:0;border-radius:0;padding:0}
+#mapSvg{position:relative}
+.col{border:4px solid var(--rasp);border-radius:0;padding:10px 6px 4px}.col:nth-child(2){border-color:var(--blue)}.col:nth-child(3){border-color:var(--green)}
+.col h3{margin:-10px -6px 10px}
+.item{border-radius:0}
+button{border-radius:0;clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px)}
+button.ghost,.pop .ph{clip-path:none;border:12px solid transparent;border-image:var(--octo) 12/12px stretch;padding:0 8px}
+.item,.pop .x{clip-path:none}
+button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #2b1a1c}
+.pin:focus,.stairs:focus{outline:none}.pin:focus-visible circle.dot{stroke:var(--blue);stroke-width:3.5}
+input,select{border-radius:0}
+.photos figure{border:4px solid var(--green)}
+.banner{height:22px;background:var(--frieze) center/77px 22px repeat-x}
+header.banner{position:sticky;top:0;z-index:20}
+body[data-view=start]{padding-bottom:40px}
+/* the map fills exactly the space between the two banners */
+body[data-view=map],body[data-view=suspects]{padding-bottom:0}
+/* suspect list: columns and Solve box share exactly one screen */
+#v-sus .wrap{box-sizing:border-box;height:calc(100vh - 96px - env(safe-area-inset-bottom,0px));height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px));min-height:420px;display:flex;flex-direction:column;gap:10px;padding:10px 12px}
+#v-sus .grid3{flex:1;min-height:0;margin:0}
+#v-sus .col{display:flex;flex-direction:column;gap:5px;padding:0 5px 5px}
+#v-sus .col h3{margin:0 -5px 1px;padding:9px 4px;font-size:21px}
+#v-sus .item{flex:1;min-height:0;margin:0;padding:2px 7px;font-size:13.5px;line-height:1.15}
+#v-sus .solveBar{margin:0;flex:none;gap:7px;border-width:18px;border-image-width:18px;padding:0}
+#v-sus .solveBar p{font-size:14px;line-height:1.35}
+#v-sus .solveBar button{min-height:46px;padding-block:6px}
+@media(max-height:620px){#v-sus .wrap{gap:7px;padding:7px 6px}#v-sus .grid3{gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1.32fr)}#v-sus .col{border-width:3px;gap:4px;padding:0 4px 4px}#v-sus .col h3{margin:0 -4px 1px;padding:5px 4px;font-size:18px}#v-sus .item{padding:1px 5px;font-size:12.5px;line-height:1.1;border-width:1px}#v-sus .solveBar{gap:5px}#v-sus .solveBar p{font-size:13px;line-height:1.25}#v-sus .solveBar button{min-height:44px}}
+#mapWrap{height:calc(100vh - 96px - env(safe-area-inset-bottom,0px));height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px));min-height:300px}
+nav.tabs a.home{justify-content:center;border-right:1px solid var(--line)}nav.tabs a.home svg{width:22px;height:22px}
+</style>
+
+<script>
+{
+/* ---------- CONFIG (edit here) ---------- */
+const CFG={couple:["Akshath","Marina"],handIn:"the Detective Agency desk at the entrance",pin:"2412",colleaguePhone:"+49 000 0000000",
+  /* Paste your Google Apps Script web-app link here to collect results in a Google Sheet */
+  sheetUrl:""};
+const [CA,CM]=CFG.couple;
+const WHO=["A colleague","A dog","The cousin","A stranger","A neighbour","A friend"];
+const WHERE=["On a bus","At a café","On a work trip","At work","In a supermarket queue","At someone else's wedding"];
+const WHAT=["A dessert","A borrowed pen","A lost phone","A song on the radio","Some French fries","A cup"];
+const SOLUTION={who:"A friend",where:"On a bus",what:"A cup"};
+const CIPHER={A:"♥",C:"✿",E:"★",F:"☂",N:"♦",O:"●",P:"♣",T:"▲",B:"♠",D:"☀",I:"✚",L:"◆",R:"☾",S:"■",M:"✦",V:"☁",H:"✱"};
+const CIPHER_MSG="THE PAVARAMS";
+
+/* Stations. "back" is how a wrong answer points teams back here. */
+const ST=[
+ {n:1,key:"lov",code:"The Pavarams",name:"Love-code",floor:0,x:285,y:477,room:"Entrance gallery",back:"the love-code board",
+  how:"Decode the heart symbols. The decoded message is your code.",kind:"cipher",
+  clue:"“Someone we knew was with us…”"},
+ {n:2,key:"jar",code:"Date night",name:"Date-Night Jar",floor:0,x:298,y:374,room:"Hall",back:"the Date-Night Jar",
+  how:"Write a date-night idea for the couple on a card and drop it in the jar. The code is on the lid.",
+  clue:"“We did not write each other love letters in cafés.”"},
+ {n:3,key:"cou",code:"Snacks",name:"The Cousin",floor:0,x:96,y:290,roam:true,room:"Courtyard, walks around",back:"the cousin",
+  how:"Find the cousin with the “Ask me!” badge. Answer her question about "+CA+" & "+CM+"'s favourite food and she tells you the code.",
+  clue:"“You and I both know that "+CM+" loves any dessert and "+CA+" loves fries. However, this time, no one was eating. And I did not join them for those **snacks**.”"},
+ {n:4,key:"des",code:"Sweet treats",name:"Dessert table",floor:0,x:260,y:58,room:"Patio",back:"the dessert table",
+  how:"Get a dessert. The code is on the little sign at the table.",
+  clue:"“It wasn't at someone else's wedding! And there was no music playing.”"},
+ {n:5,key:"bar",code:"Refreshing",name:"Bar",floor:0,x:100,y:58,room:"Patio",back:"the bar",
+  how:"Order the “Detective Spritz”. The drink comes with the code.",
+  clue:"“Nobody was waiting in line to pay. And the cousin? She only heard about it much later!”"},
+ {n:6,key:"cpl",code:"True Love",name:"The couple",floor:0,x:272,y:242,room:"Courtyard",back:"the couple",
+  how:"Take a selfie with "+CA+" and "+CM+". They tell you the code.",
+  clue:"“No four-legged friends were there. And we didn't see the neighbours.”"},
+ {n:7,key:"col",code:"Work trips",name:"The Colleague",floor:1,x:180,y:170,room:"Upstairs",back:"the colleague (text them again)",
+  how:"The phone number hangs upstairs. Text: “Are you the reason they are together?” The reply ends with the code.",
+  clue:"“Me? No, they figured that out without me. And it actually had nothing to do with work. No colleagues, no office, no **work trips**.”"},
+ {n:8,key:"pic",code:"The view from above",name:"Upstairs photo",floor:1,x:51,y:96,room:"Upstairs",back:"the photo spot upstairs",
+  how:"Take a team photo and upload it to the wedding album. The code is at the photo spot.",
+  clue:"“Both phones stayed safely in their pockets.”"}
+];
+/* Which station rules out each wrong answer */
+const RULED={"A colleague":"col","A dog":"cpl","The cousin":"cou","A stranger":"lov","A neighbour":"cpl",
+ "At a café":"jar","On a work trip":"col","At work":"col","In a supermarket queue":"bar","At someone else's wedding":"des",
+ "A dessert":"cou","A borrowed pen":"jar","A lost phone":"pic","A song on the radio":"des","Some French fries":"cou"};
+const COLORS=["#ffd07a","#a5d7ff","#c6f0ba","#ffb3b7","#ffd07a","#a5d7ff","#c6f0ba","#ffb3b7"];
+const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const byKey=k=>ST.find(s=>s.key===k);
+
+/* ---------- STATE ---------- */
+const KEY="cupid-game-v3";
+const fresh=()=>({team:"",members:"",found:[],marks:{},photo:null,won:null});
+let S=fresh();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function boot(data){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  S=Object.assign(fresh(),saved||{},data&&data.found?data:{});
+  for(const [a,b] of [["Cousin","The cousin"],["A neighbor","A neighbour"],["At a cafe","At a café"]])if(a in S.marks){S.marks[b]=S.marks[a];delete S.marks[a];}
+  S.found=(S.found||[]).filter(k=>byKey(k));
+  window.claude?.hot?.snapshot?.(()=>S);
+  $("introTxt").innerHTML=`A few years ago ${esc(CA)} and ${esc(CM)} found each other. Your job is to find out <b>who</b> was there, <b>what</b> item was part of the start of their relationship and <b>where</b> it happened.`;
+  $("teamName").value=S.team;$("teamMembers").value=S.members;
+  $("stops").innerHTML=ST.map(s=>`<li><i>${s.n}</i><span>${esc(s.name)} <em>· ${esc(s.room)}</em></span></li>`).join("");
+  route();
+}
+
+/* ---------- ROUTING ---------- */
+const VIEWS={start:"v-start",map:"v-map",suspects:"v-sus",win:"v-win",org:"v-org"};
+function route(){
+  let h=location.hash.slice(1);
+  if(!VIEWS[h]) h=S.team||S.found.length?"map":"start";
+  if(h==="win"&&!S.won) h="suspects";
+  Object.entries(VIEWS).forEach(([k,id])=>$(id).hidden=k!==h);
+  $("tabs").hidden=h==="start";document.body.dataset.view=h;
+  document.querySelectorAll("#tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  $("startBtn").textContent=S.team||S.found.length?"Continue the investigation":"Start the investigation";
+  $("restartBtn").hidden=!(S.team||S.found.length||Object.keys(S.marks).length);
+  hidePop(true);
+  if(h==="map") drawMap();
+  if(h==="suspects") drawGrid();
+  if(h==="win") drawWin();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+const go=v=>{if(location.hash==="#"+v)route();else location.hash=v;};
+
+$("teamForm").addEventListener("submit",e=>{e.preventDefault();S.team=$("teamName").value.trim();S.members=$("teamMembers").value.trim();save();go("map");});
+
+/* ---------- MAP ---------- */
+let floor=0;
+function stairsSVG(label,target,x=250,y=188){
+  const w=target?70:66,h=72,list=ST.filter(s=>s.floor===target),per=3;
+  const minis=list.map((s,i)=>{const row=Math.floor(i/per),n=Math.min(per,list.length-row*per),rows=Math.ceil(list.length/per);
+    const cx=x+w/2+(i%per-(n-1)/2)*20,cy=y+(rows>1?42.5:52)+row*19,d=S.found.includes(s.key);
+    return `<g class="mini${d?" done":""}"><circle cx="${cx}" cy="${cy}" r="8.75"/><text x="${cx}" y="${cy}">${d?"✓":s.n}</text></g>`}).join("");
+  return `<g class="stairs" data-floor="${target}" tabindex="0" role="button" aria-label="Go ${label.toLowerCase()}">
+    <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}"/>
+    <path d="M${x+24} ${y+(list.length>per?16:18)}h6v-4h6v-4h6v-4h5" fill="none" stroke="#fffaf4" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text class="st" x="${x+w/2}" y="${y+(list.length>per?28:31)}" text-anchor="middle">${label}</text>${minis}</g>`;
+}
+function setFloor(f){floor=f;hidePop(true);drawMap();}
+const MAPDEFS=`<defs>
+  <pattern id="pDining" width="18" height="31.177" patternUnits="userSpaceOnUse" patternTransform="scale(.8)"><path d="M9.00 0.00L18.00 5.20L9.00 10.39L0.00 5.20z" fill="#f4eee4"/><path d="M0.00 5.20L9.00 10.39L9.00 20.78L0.00 15.59z" fill="#d9a75f"/><path d="M18.00 5.20L9.00 10.39L9.00 20.78L18.00 15.59z" fill="#4b8fc4"/><path d="M0.00 15.59L9.00 20.78L0.00 25.98L-9.00 20.78z" fill="#f4eee4"/><path d="M-9.00 20.78L0.00 25.98L0.00 36.37L-9.00 31.18z" fill="#d9a75f"/><path d="M9.00 20.78L0.00 25.98L0.00 36.37L9.00 31.18z" fill="#4b8fc4"/><path d="M18.00 15.59L27.00 20.78L18.00 25.98L9.00 20.78z" fill="#f4eee4"/><path d="M9.00 20.78L18.00 25.98L18.00 36.37L9.00 31.18z" fill="#d9a75f"/><path d="M27.00 20.78L18.00 25.98L18.00 36.37L27.00 31.18z" fill="#4b8fc4"/><path d="M0.00 -15.59L9.00 -10.39L0.00 -5.20L-9.00 -10.39z" fill="#f4eee4"/><path d="M-9.00 -10.39L0.00 -5.20L0.00 5.20L-9.00 0.00z" fill="#d9a75f"/><path d="M9.00 -10.39L0.00 -5.20L0.00 5.20L9.00 0.00z" fill="#4b8fc4"/><path d="M18.00 -15.59L27.00 -10.39L18.00 -5.20L9.00 -10.39z" fill="#f4eee4"/><path d="M9.00 -10.39L18.00 -5.20L18.00 5.20L9.00 0.00z" fill="#d9a75f"/><path d="M27.00 -10.39L18.00 -5.20L18.00 5.20L27.00 0.00z" fill="#4b8fc4"/></pattern>
+  <pattern id="pCourt" patternTransform="scale(.9)" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="#e0b23f"/><g opacity="1"><path d="M27.6 10.4A8.6 8.6 0 0 1 27.6 27.6A8.6 8.6 0 0 1 10.4 27.6A8.6 8.6 0 0 1 10.4 10.4A8.6 8.6 0 0 1 27.6 10.4Z" fill="none" stroke="#fffdf6" stroke-width="1.5"/><path d="M25.6 12.4A6.6 6.6 0 0 1 25.6 25.6A6.6 6.6 0 0 1 12.4 25.6A6.6 6.6 0 0 1 12.4 12.4A6.6 6.6 0 0 1 25.6 12.4Z" fill="none" stroke="#fffdf6" stroke-width=".9"/><g fill="#fffdf6"><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(45 19.0 19.0)"/><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(135 19.0 19.0)"/><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(225 19.0 19.0)"/><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(315 19.0 19.0)"/><circle cx="19.0" cy="19.0" r="1.5"/><g transform="translate(0 0)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g><g transform="translate(0 38)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g><g transform="translate(38 0)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g><g transform="translate(38 38)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g></g></g></pattern>
+  <pattern id="pHall" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" fill="#f0b92f"/><path d="M0 0h12v12H0zM12 12h12v12H12z" fill="#1f63b8"/><path d="M3.2 3.2h5.6v5.6H3.2zM15.2 3.2h5.6v5.6h-5.6zM3.2 15.2h5.6v5.6H3.2zM15.2 15.2h5.6v5.6h-5.6z" fill="#fffaf4"/></pattern>
+  <pattern id="pEntry" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#b9472f"/><path d="M0 0h18v18H0z" fill="none" stroke="#a63a25" stroke-width="1.2"/><circle cx="0" cy="0" r="1.6" fill="#e9b95a"/><circle cx="18" cy="0" r="1.6" fill="#e9b95a"/><circle cx="0" cy="18" r="1.6" fill="#e9b95a"/><circle cx="18" cy="18" r="1.6" fill="#e9b95a"/></pattern>
+  <pattern id="pUp" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="#74303a"/><g opacity="0.85"><path d="M27.6 10.4A8.6 8.6 0 0 1 27.6 27.6A8.6 8.6 0 0 1 10.4 27.6A8.6 8.6 0 0 1 10.4 10.4A8.6 8.6 0 0 1 27.6 10.4Z" fill="none" stroke="#f3e2dc" stroke-width="1.5"/><path d="M25.6 12.4A6.6 6.6 0 0 1 25.6 25.6A6.6 6.6 0 0 1 12.4 25.6A6.6 6.6 0 0 1 12.4 12.4A6.6 6.6 0 0 1 25.6 12.4Z" fill="none" stroke="#f3e2dc" stroke-width=".9"/><g fill="#f3e2dc"><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(45 19.0 19.0)"/><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(135 19.0 19.0)"/><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(225 19.0 19.0)"/><path d="M19.0 17.0q-3-3 0-7q3 4 0 7z" transform="rotate(315 19.0 19.0)"/><circle cx="19.0" cy="19.0" r="1.5"/><g transform="translate(0 0)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g><g transform="translate(0 38)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g><g transform="translate(38 0)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g><g transform="translate(38 38)"><circle r="2.6"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(0)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(45)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(90)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(135)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(180)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(225)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(270)"/><circle cx="0" cy="-5.2" r="1.1" transform="rotate(315)"/></g></g></g></pattern>
+  <pattern id="pBrick" width="20" height="16" patternUnits="userSpaceOnUse"><rect width="20" height="16" fill="#8f9399"/><rect x=".6" y=".6" width="8.8" height="6.8" rx=".8" fill="#b3b7bc"/><rect x="10.6" y=".6" width="8.8" height="6.8" rx=".8" fill="#a6abb1"/><rect x="-4.4" y="8.6" width="8.8" height="6.8" rx=".8" fill="#adb1b7"/><rect x="5.6" y="8.6" width="8.8" height="6.8" rx=".8" fill="#bcc0c5"/><rect x="15.6" y="8.6" width="8.8" height="6.8" rx=".8" fill="#adb1b7"/></pattern>
+</defs>`;
+const door=(x,y,h=10)=>`<rect class="door" x="${x-16}" y="${y-h/2}" width="32" height="${h}" rx="2.5" stroke="#2b1a1c" stroke-width="1"/>`;
+/* outer wall upstairs, 8.8 thick, open at the bottom for the balcony railing */
+const outer=(x,y,w,h,t=8.8)=>`<path d="M${x-t} ${y-t}h${w+2*t}v${h+t}h${-t}v${-h}h${-w}v${h}h${-t}z" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/>`;
+const line=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const plant=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="4.4" fill="#fb2e39"/>${line(6,i=>`<ellipse cx="0" cy="-5" rx="2.5" ry="5" fill="${i%2?"#4fa63f":"#91e17d"}" stroke="#2f6b28" stroke-width=".5" transform="rotate(${i*60})"/>`)}</g>`;
+const round=(x,y)=>`<circle cx="${x}" cy="${y}" r="12.5" fill="#f4eee4" stroke="#2b1a1c" stroke-width="1"/>`;
+const name=(x,y,w,t)=>`<g transform="translate(${x} ${y}) scale(.8)"><rect class="plate" width="${w}" height="20" rx="4"/><text class="rl" x="${w/2}" y="14.5">${t}</text></g>`;
+const lotus=(x,y)=>`<g transform="translate(${x} ${y})">${line(6,i=>`<ellipse cx="0" cy="-3.6" rx="2" ry="3.8" fill="#f3b3bd" stroke="#d9808f" stroke-width=".5" transform="rotate(${i*60})"/>`)}<circle r="1.7" fill="#e3a52b"/></g>`;
+const pool=(y,h)=>{const wave=f=>`M156 ${y+h*f}q6-4 12 0t12 0t12 0t12 0`;return `<rect x="148" y="${y}" width="64" height="${h}" rx="2" fill="#1299fb" stroke="#fffaf4" stroke-width="4"/><rect x="145.5" y="${y-2.5}" width="69" height="${h+5}" rx="3" fill="none" stroke="#2b1a1c" stroke-width="1"/>
+  <path d="${wave(.17)}${wave(.5)}${wave(.83)}" fill="none" stroke="#c8e8ff" stroke-width="1.3" stroke-linecap="round"/>${lotus(170,y+h*.34)}${lotus(192,y+h*.67)}`;};
+const petals=(n,rad,len,w)=>line(n,i=>`<ellipse cx="0" cy="${-rad}" rx="${w}" ry="${len}" transform="rotate(${i*360/n})" fill="#fffaf4" stroke="#b9b2aa" stroke-width=".8"/>`);
+const fountain=(x,y)=>`<g transform="translate(${x} ${y}) scale(.75)"><circle r="44" fill="#91e17d" stroke="#5fae4c" stroke-width="1.5"/>${line(16,i=>`<circle cx="0" cy="-38" r="2.6" fill="${i%2?"#4fa63f":"#fea60e"}" transform="rotate(${i*22.5})"/>`)}
+  <circle r="32" fill="#5b5f66" stroke="#2b1a1c" stroke-width="1"/><circle r="28" fill="#1299fb"/>${petals(12,16,7,4.6)}<circle r="17" fill="#fffaf4"/><circle r="15" fill="none" stroke="#fb2e39" stroke-width="1.2"/><circle r="13" fill="#8fd0ff"/>${petals(8,8,4.6,3.6)}<circle r="8" fill="#fffaf4"/><circle r="6.4" fill="none" stroke="#91e17d" stroke-width="1.2"/><circle r="3.2" fill="#fea60e" stroke="#2b1a1c" stroke-width=".6"/></g>`;
+/* thin wall with a few round pillars; skip = the spot left free for a door */
+const colonnade=(y,skip,line=true)=>`<rect x="42" y="${y-2}" width="276" height="4" fill="#fffaf4"${line?` stroke="#2b1a1c" stroke-width="1"`:""}/>${[88,134,180,226,272].filter(x=>x!==skip).map(x=>`<circle cx="${x}" cy="${y}" r="5" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.2" fill="#fea60e"/>`).join("")}`;
+/* The map takes the shape of the screen: every area has a smallest height, and any height left over
+   is shared out between them. Furniture, tiles and numbers keep their size. On very wide, short
+   screens the brick passages at the sides get wider instead. */
+/* smallest height, share of the extra height: the house gets most of it, split in proportion to its rooms */
+const AREAS={patio:[72,.06],dining:[76,.223],court:[126,.37],hall:[54,.158],entry:[44,.129],outside:[82,.06]};
+const MINH=Object.values(AREAS).reduce((a,[m])=>a+m,0);
+let L=null;
+function layout(){
+  const box=$("mapWrap"),ar=(box.clientWidth||390)/(box.clientHeight||620);
+  const at=(k,x,y)=>Object.assign(byKey(k),{x,y});
+  // ground floor
+  const H=Math.max(MINH,330/ar),W=Math.max(330,H*ar),a={};let y=0;
+  for(const k in AREAS){const h=AREAS[k][0]+(H-MINH)*AREAS[k][1];a[k]={y,h,end:y+h};y+=h;}
+  const o=(a.patio.h-72)/2;
+  at("bar",100,24+o);at("des",260,24+o);at("cou",96,a.court.y+a.court.h*.62);at("cpl",272,a.court.y+(a.court.h-72)/2);
+  at("jar",297,a.hall.y+23);at("lov",285,a.entry.y+a.entry.h/2);
+  // upstairs: the hall below in the same proportions and at the same height as on the ground floor,
+  // with a floor as deep as the entrance gallery on three sides. q shrinks both a little so it fits the width.
+  const q=(326-17.6)/(276+2*a.entry.h),u={w:276*q,h:a.hall.h*q,t:a.entry.h*q,y:a.hall.y};
+  u.x=180-u.w/2;u.x2=u.x+u.w;u.y2=u.y+u.h;
+  at("pic",u.x-u.t/2-1.5,u.y+u.h/2);at("col",180,u.y2+u.t/2+1.5);
+  L={a,o,u,vb:[[180-W/2,0,W,H],[180-W/2,0,W,H]],W,H};
+}
+function groundSVG(){
+  const {a,o,W,H}=L,{patio:p,dining:d,court:c,hall:h,entry:e,outside:u}=a;
+  const room=(r,f)=>`<rect class="wall" x="40" y="${r.y}" width="280" height="${r.h}" fill="url(#${f})"/>`;
+  const wall=x=>`<rect x="${x}" y="${d.y-4}" width="8.8" height="${e.end-d.y+8}" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/>`;
+  const cy=43+o;
+  return `<rect x="${180-W/2-1}" y="-1" width="${W+2}" height="${H+2}" fill="url(#pBrick)"/>
+  <rect x="62" y="${cy}" width="76" height="13" rx="2" fill="#a5602c" stroke="#2b1a1c"/>${line(5,i=>`<circle cx="${71+i*14.5}" cy="${cy+6.5}" r="3" fill="${i%2?"#fffaf4":"#fea60e"}"/>`)}
+  <rect x="222" y="${cy}" width="76" height="13" rx="2" fill="#fffaf4" stroke="#2b1a1c"/>${line(5,i=>`<circle cx="${231+i*14.5}" cy="${cy+6.5}" r="3.6" fill="${i%2?"#ff8f96":"#a5602c"}"/><circle cx="${231+i*14.5}" cy="${cy+6.5}" r="1.2" fill="#fffaf4"/>`)}
+  ${plant(180,16+o*.6)}${plant(180,48+o*1.2)}${name(24,8,48,"Patio")}
+  ${line(4,i=>plant(52+i*26,u.y+18)+plant(230+i*26,u.y+18))}${fountain(180,u.y+(u.h+10)/2)}${name(24,u.end-24,64,"Outside")}
+  <rect x="40" y="${d.y}" width="280" height="${d.h}" fill="url(#pDining)"/>${[140,190,240,290].map(x=>round(x,d.y+d.h*.28)).join("")}${[70,125,235,290].map(x=>round(x,d.y+d.h*.73)).join("")}${name(50,d.y+8,58,"Dining")}
+  ${room(c,"pCourt")}${pool(c.y+20,c.h-40)}${plant(133,c.y+38)}${plant(227,c.y+38)}${plant(132,c.end-15)}${plant(228,c.end-15)}${name(50,c.y+8,76,"Courtyard")}${stairsSVG("Upstairs",1,250,c.end-72)}
+  ${room(h,"pHall")}${name(50,h.y+8,44,"Hall")}
+  ${room(e,"pEntry")}${name(50,e.y+8,114,"Entrance gallery")}
+  ${door(180,c.y)}${door(180,h.y)}${door(180,e.y)}${colonnade(d.y,0,false)}${colonnade(e.end,180)}${wall(33.2)}${wall(318)}${door(180,e.end)}`;
+}
+const railing=(x,y,h)=>`<rect x="${x-4}" y="${y}" width="8" height="${h}" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/>${line(Math.floor((h-4)/8),i=>`<rect x="${x-2.2}" y="${y+3+i*8}" width="4.4" height="3.6" rx="1.4" fill="#fea60e"/>`)}`;
+const balcony=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="8" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/>${line(Math.floor((w-4)/8),i=>`<rect x="${x+4+i*8}" y="${y+1.8}" width="3.6" height="4.4" rx="1.4" fill="#fea60e"/>`)}`;
+function upperSVG(){
+  const {x,x2,y,y2,w,h,t}=L.u,l=x-t,rr=x2+t,b=y2+t;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#pHall)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fffaf4" opacity=".35"/>${name(162.4,y+h/2-8,44,"Hall")}
+  <path d="M${l} ${y}H${x}V${y2}H${x2}V${y}H${rr}V${b}H${l}Z" fill="url(#pUp)"/>
+  ${plant(l+12,b-12)}${plant(rr-12,b-12)}
+  ${railing(x,y,h)}${railing(x2,y,h)}<rect x="${x-4}" y="${y2-3}" width="${w+8}" height="7" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/>
+  ${outer(l,y,rr-l,b-y+8)}${balcony(l,b,rr-l)}${stairsSVG("Downstairs",0,rr+8.8-66,y-8.8-72)}`;
+}
+function drawMap(){
+  layout();
+  const pins=ST.filter(s=>s.floor===floor).map(s=>{const d=S.found.includes(s.key);
+    return `<g class="pin${d?" done":""}${s.roam?" roam":""}" data-k="${s.key}" tabindex="0" role="button" aria-label="Station ${s.n}: ${esc(s.name)}"><circle class="tap" cx="${s.x}" cy="${s.y}" r="24"/>${s.roam?`<circle cx="${s.x}" cy="${s.y}" r="23" fill="#fffaf1" style="fill:#fffaf1"/><circle class="walk" cx="${s.x}" cy="${s.y}" r="19.8"/>`:""}<circle class="dot" cx="${s.x}" cy="${s.y}" r="13.75"/><text x="${s.x}" y="${s.y}">${d?"✓":s.n}</text></g>`}).join("");
+  $("mapSvg").innerHTML=`<svg viewBox="${L.vb[floor].join(" ")}" role="img" aria-label="${floor?"Upstairs":"Ground floor"} plan of Agaram Palace">${MAPDEFS}${floor?upperSVG():groundSVG()}${pins}</svg>`;
+}
+
+/* ---------- STICKY-NOTE POPOVER ---------- */
+let popKey=null,pinned=false,hideT=null;
+const cipherText=()=>CIPHER_MSG.split("").map(ch=>CIPHER[ch]||ch).join("");
+function briefcase(){return `<svg viewBox="0 0 120 70" width="100%" aria-label="A briefcase crossed out" style="max-width:110px;display:block;margin:2px auto 6px"><rect x="20" y="20" width="80" height="44" rx="6" fill="#7a4a24"/><path d="M46 20v-8h28v8" fill="none" stroke="#7a4a24" stroke-width="6"/><rect x="54" y="36" width="12" height="8" fill="#e3b04b"/><path d="M14 8l92 56M106 8L14 64" stroke="#d1123f" stroke-width="7" stroke-linecap="round"/></svg>`;}
+function noteHTML(s,justNow){
+  const d=S.found.includes(s.key);
+  let h=`<button class="x" data-act="pclose" aria-label="Close note">×</button><small>STATION ${s.n} · ${esc(s.name.toUpperCase())}</small>`;
+  if(!d){
+    h+=esc(s.how);
+    if(s.kind==="cipher") h+=`<div class="cipher">${cipherText()}</div><div class="ckey">${Object.entries(CIPHER).sort().map(([l,c])=>`<div><b>${c}</b>${l}</div>`).join("")}</div>`;
+    h+=`<form data-k="${s.key}"><input name="code" placeholder="Code" autocomplete="off" aria-label="Code for ${esc(s.name)}"><button type="submit">Unlock</button></form><div class="err" role="status"></div>`;
+  } else {
+    if(justNow) h+=`<div class="ok">Clue unlocked!</div>`;
+    let body=esc(s.clue).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+    if(s.letter) body=`<i>${body}</i>`;
+    if(s.kind==="photo") body=(S.photo?`<img src="${S.photo}" alt="Team photo" style="width:100%;display:block;border:5px solid #fff;border-bottom-width:14px;margin-bottom:6px">`:"")+briefcase()+body;
+    h+=body+`<button type="button" class="ph" data-act="sus" style="margin-top:12px">Go to suspect list ›</button>`;
+    if(s.kind==="photo"&&!S.photo) h+=`<label class="ph" style="display:flex;align-items:center;justify-content:center;color:#fff;border-radius:10px;cursor:pointer" for="teamPic">Add our team photo</label><input type="file" id="teamPic" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">`;
+  }
+  return h;
+}
+function placePop(){
+  const s=byKey(popKey),p=$("pop"),wrap=$("mapWrap"),svg=wrap.querySelector("svg");if(!s||p.hidden)return;
+  const wr=wrap.getBoundingClientRect(),sr=svg.getBoundingClientRect();
+  const vb=L.vb[floor],sc=sr.width/vb[2],px=sr.left-wr.left+(s.x-vb[0])*sc,py=sr.top-wr.top+(s.y-vb[1])*sc;
+  const pw=p.offsetWidth,ph=p.offsetHeight,room=wr.height-10;
+  const left=Math.max(8,Math.min(px-pw/2,wr.width-pw-8));
+  let top=py-ph-22;                                  // above the number
+  if(top<8)top=py+24;                                // or below it
+  if(top+ph>room)top=Math.max(8,room-ph);            // or as low as it fits
+  p.style.left=left+"px";p.style.top=top+"px";
+  wrap.style.marginBottom=Math.max(0,top+ph-wr.height+20)+(top+ph>wr.height?96:0)+"px";
+}
+function showPop(k,pin,justNow){
+  clearTimeout(hideT);
+  const s=byKey(k);if(s.floor!==floor){floor=s.floor;drawMap();}
+  popKey=k;pinned=pin||pinned&&popKey===k;
+  const p=$("pop");p.innerHTML=noteHTML(s,justNow);p.hidden=false;
+  p.style.background=COLORS[(s.n-1)%COLORS.length];p.style.transform=`rotate(${(s.n%2?-1:1)*1.5}deg)`;
+  document.querySelectorAll(".pin").forEach(g=>g.classList.toggle("on",g.dataset.k===k));
+  placePop();
+  const ph2=$("teamPic");if(ph2)ph2.onchange=photoPick;
+}
+function hidePop(force){if(!force&&pinned)return;$("pop").hidden=true;$("mapWrap").style.marginBottom="";popKey=null;pinned=false;document.querySelectorAll(".pin.on").forEach(g=>g.classList.remove("on"));}
+function laterHide(){clearTimeout(hideT);hideT=setTimeout(()=>{const a=document.activeElement;if(!pinned&&!$("pop").contains(a))hidePop();},300);}
+const canHover=matchMedia("(hover:hover)").matches;
+$("mapSvg").addEventListener("mouseover",e=>{const g=e.target.closest(".pin");if(g&&canHover&&!pinned)showPop(g.dataset.k,false);});
+$("mapSvg").addEventListener("mouseout",e=>{if(e.target.closest(".pin")&&canHover)laterHide();});
+$("pop").addEventListener("mouseenter",()=>clearTimeout(hideT));
+$("pop").addEventListener("mouseleave",()=>{if(canHover)laterHide();});
+$("pop").addEventListener("focusin",()=>{pinned=true;});
+$("mapSvg").addEventListener("click",e=>{const st=e.target.closest(".stairs");if(st){setFloor(+st.dataset.floor);return;}const g=e.target.closest(".pin");if(g)showPop(g.dataset.k,true);else hidePop(true);});
+$("mapSvg").addEventListener("keydown",e=>{const st=e.target.closest(".stairs");if(st&&(e.key==="Enter"||e.key===" ")){e.preventDefault();setFloor(+st.dataset.floor);return;}const g=e.target.closest(".pin");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();showPop(g.dataset.k,true);}});
+$("pop").addEventListener("click",e=>{const a=e.target.dataset.act;if(a==="pclose")hidePop(true);if(a==="sus"){hidePop(true);go("suspects");}});
+$("pop").addEventListener("submit",e=>{e.preventDefault();const f=e.target,s=byKey(f.dataset.k);
+  const v=f.code.value;const err=$("pop").querySelector(".err");
+  if(norm(v)!==norm(s.code)){err.textContent=v.trim()?"That's not the right code. Try again!":"Type the code first.";return;}
+  if(!S.found.includes(s.key))S.found.push(s.key);save();drawMap();pinned=true;showPop(s.key,true,true);});
+function photoPick(e){const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const sc=Math.min(1,360/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+    S.photo=c.toDataURL("image/jpeg",0.72);save();showPop("pic",true);};
+  img.src=URL.createObjectURL(f);}
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("modal").hidden)closeModal();else hidePop(true);}});
+const mapRO=new ResizeObserver(()=>{if($("v-map").hidden)return;drawMap();document.querySelectorAll(".pin").forEach(g=>g.classList.toggle("on",g.dataset.k===popKey));placePop();});mapRO.observe($("mapWrap"));
+
+/* ---------- SUSPECTS & SOLVE ---------- */
+const COLS=[["Who?",WHO,"who"],["What?",WHAT,"what"],["Where?",WHERE,"where"]];
+function drawGrid(){
+  $("grid").innerHTML=COLS.map(([h,list])=>`<div class="col"><h3>${h}</h3>${list.map(it=>`<button class="item${S.marks[it]?" x":""}" data-it="${esc(it)}" aria-pressed="${!!S.marks[it]}">${esc(it)}</button>`).join("")}</div>`).join("");
+  const left=COLS.map(([,l])=>l.filter(x=>!S.marks[x]).length);
+  $("leftTxt").textContent=left.every(n=>n===1)?"One left in each column. Ready? Press Solve!":`Still left: ${left[0]} who, ${left[1]} what, ${left[2]} where. Cross out until one is left in each column.`;
+}
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".item");if(!b)return;const it=b.dataset.it;S.marks[it]=!S.marks[it];save();drawGrid();});
+$("solveBtn").onclick=()=>{
+  const picks=COLS.map(([h,l,k])=>({h,k,left:l.filter(x=>!S.marks[x])}));
+  const bad=picks.find(p=>p.left.length!==1);
+  if(bad){modal(`<h3>Not yet</h3><p>${bad.left.length?`You still have ${bad.left.length} options left under “${bad.h}”.`:`You crossed out everything under “${bad.h}”.`} Keep exactly one in each column, then press Solve.</p><div class="acts"><button data-act="close">OK</button></div>`);return;}
+  const wrong=picks.filter(p=>p.left[0]!==SOLUTION[p.k]);
+  saveResult({team:S.team||"(no name)",members:S.members||"",who:picks[0].left[0],what:picks[1].left[0],where:picks[2].left[0],correct:!wrong.length,source:"phone"});
+  if(wrong.length){
+    modal(`<h3>Unfortunately not.</h3>${wrong.map(p=>{const s=byKey(RULED[p.left[0]]);return `<div class="hint">You picked “${esc(p.left[0])}”. Go back to ${esc(s.back)} and learn more.</div>`}).join("")}
+     <div class="acts"><button class="ghost" data-act="close">Back to the list</button><button data-go="map">See stations</button></div>`);return;}
+  S.won={team:S.team||"Our team",time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})};save();go("win");
+};
+function drawWin(){
+  $("wWho").textContent=SOLUTION.who;$("wWhere").textContent=SOLUTION.where;$("wWhat").textContent=SOLUTION.what;
+  $("winTicket").innerHTML=`<b>${esc(S.won.team)}</b>${S.members?` (${esc(S.members)})`:""} solved the case at <b>${esc(S.won.time)}</b>.<br>Show this screen at ${esc(CFG.handIn)} to enter the prize draw.`;
+}
+
+/* ---------- ORGANIZER ---------- */
+$("pinForm").addEventListener("submit",e=>{e.preventDefault();if($("orgPin").value===CFG.pin){$("pinForm").hidden=true;$("orgPanel").hidden=false;startResults();
+  $("solTxt").textContent=`${SOLUTION.who} · ${SOLUTION.what} · ${SOLUTION.where}`;
+  $("codes").innerHTML=ST.map(s=>`<div><i>Station ${s.n}</i><b>${esc(s.code)}</b><span>${esc(s.name)}</span><p class="small" style="margin:6px 0 0">${esc(s.how)}</p></div>`).join("");
+ }else $("pinMsg").textContent="Wrong PIN.";});
+$("restartBtn").onclick=()=>modal(`<h3>Restart the game?</h3><p>Your team name, unlocked clues, crossed-out suspects and photo on this phone are deleted, and you start from the beginning.</p><div class="acts"><button class="ghost" data-act="close">Cancel</button><button data-act="reset">Restart</button></div>`);
+$("resetBtn").onclick=()=>modal(`<h3>Reset this phone?</h3><p>All unlocked clues, crossings, the photo and the result on this phone are deleted.</p><div class="acts"><button class="ghost" data-act="close">Cancel</button><button data-act="reset">Reset</button></div>`);
+
+/* ---------- RESULTS (shared database + Excel) ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const dbP=window.claude?.use?window.claude.use("db"):Promise.resolve(null);
+const HOSTED=!window.claude; /* true on GitHub Pages or any other host */
+async function sheetSave(rec){
+  if(!CFG.sheetUrl)throw new Error("no sheet");
+  await fetch(CFG.sheetUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({timestamp:rec.time,team:rec.team,members:rec.members,who:rec.who,what:rec.what,where:rec.where,correct:rec.correct?"Yes":"No",recorded:rec.source==="desk"?"At the desk":"From phone"})});
+}
+async function saveResult(rec){
+  const d=new Date();rec={...rec,ts:d.getTime(),time:stamp(d)};
+  if(HOSTED){try{await sheetSave(rec);}catch(e){} return;}
+  try{const db=await dbP;if(db)await db.collection("results").add(rec);}catch(e){/* guests without write access: the desk records them */}
+}
+let rows=[],resUnsub=null;
+function fillSel(id,list){$(id).innerHTML=`<option value="">Choose…</option>`+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");}
+async function startResults(){
+  fillSel("dWho",WHO);fillSel("dWhere",WHERE);fillSel("dWhat",WHAT);
+  if(HOSTED){
+    $("xlsBtn").hidden=true;document.querySelector(".res").closest(".scroll").hidden=true;$("resCount").textContent="";
+    $("resMsg").innerHTML=CFG.sheetUrl?"Every Solve press is sent to your <b>Google Sheet</b>. Open it to follow along live, and use <b>File → Download → Microsoft Excel</b> for an Excel copy.":"Results aren't being collected yet: no Google Sheet is connected. Use the desk form below only after connecting one, or note winners by hand.";
+    if(!CFG.sheetUrl)$("deskForm").hidden=true;
+    return;
+  }
+  loadXLSX().catch(()=>{xlsxP=null;});
+  const db=await dbP;
+  if(!db){$("resMsg").textContent="Results can't be loaded in this view. Open the app signed in to Claude as its owner.";return;}
+  if(resUnsub)return;
+  const t=setTimeout(()=>{$("resMsg").textContent="Results can't be reached yet. They'll appear when the connection is back.";},10000);
+  resUnsub=db.collection("results").orderBy("ts","desc").onSnapshot(snap=>{
+    if(!snap.metadata.fromCache)clearTimeout(t);
+    rows=snap.docs.map(d=>d.data());drawResults();
+  },()=>{clearTimeout(t);$("resMsg").textContent="Results couldn't be loaded. Reload the page to try again.";});
+}
+function drawResults(){
+  const ok=rows.filter(r=>r.correct).length;
+  $("resCount").textContent=`(${rows.length})`;
+  $("resMsg").textContent=rows.length?`${ok} correct, ${rows.length-ok} wrong attempts. Every Solve press is saved, newest first.`:"No results yet.";
+  const tb=$("resBody");tb.textContent="";
+  rows.forEach(r=>{const tr=document.createElement("tr");
+    [String(r.time||"").slice(11,16),r.team,r.members,r.who,r.what,r.where].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});
+    const td=document.createElement("td");td.textContent=r.correct?"Yes":"No";td.className=r.correct?"y":"n";tr.appendChild(td);tb.appendChild(tr);});
+}
+$("deskForm").addEventListener("submit",async e=>{e.preventDefault();
+  const rec={team:$("dTeam").value.trim(),members:$("dMembers").value.trim(),who:$("dWho").value,where:$("dWhere").value,what:$("dWhat").value,source:"desk"};
+  if(!rec.team||!rec.who||!rec.where||!rec.what){$("deskMsg").textContent="Fill in the team name and all three answers.";return;}
+  rec.correct=rec.who===SOLUTION.who&&rec.where===SOLUTION.where&&rec.what===SOLUTION.what;
+  if(HOSTED){try{const d=new Date();await sheetSave({...rec,ts:d.getTime(),time:stamp(d)});$("deskMsg").textContent=`Saved: ${rec.team} (${rec.correct?"correct":"wrong"}).`;$("deskForm").reset();}catch(err){$("deskMsg").textContent="Couldn't save. Check the connection and try again.";}return;}
+  const db=await dbP;if(!db){$("deskMsg").textContent="Saving isn't available in this view.";return;}
+  try{const d=new Date();await db.collection("results").add({...rec,ts:d.getTime(),time:stamp(d)});
+    $("deskMsg").textContent=`Saved: ${rec.team} (${rec.correct?"correct":"wrong"}).`;$("deskForm").reset();}
+  catch(err){$("deskMsg").textContent=err&&err.code==="quota_exceeded"?"The results store is full.":"Couldn't save. Try again.";}
+});
+let xlsxP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve();if(!xlsxP)xlsxP=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc);});return xlsxP;}
+$("xlsBtn").onclick=async()=>{
+  try{
+    const dl=await (window.claude?.use?window.claude.use("downloads"):null);
+    if(!dl){$("resMsg").textContent="Downloads aren't available in this view. Open the app in claude.ai as its owner.";return;}
+    await loadXLSX();
+    const data=[...rows].sort((a,b)=>a.ts-b.ts).map(r=>({"Timestamp":r.time,"Team name":r.team,"Members":r.members,"Who":r.who,"What":r.what,"Where":r.where,"Correct":r.correct?"Yes":"No","Recorded":r.source==="desk"?"At the desk":"From phone"}));
+    const ws=XLSX.utils.json_to_sheet(data.length?data:[{"Timestamp":"","Team name":"","Members":"","Who":"","What":"","Where":"","Correct":"","Recorded":""}]);
+    ws["!cols"]=[{wch:20},{wch:22},{wch:36},{wch:14},{wch:24},{wch:20},{wch:9},{wch:12}];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Results");
+    const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+    const d=new Date();await dl.save({filename:`Cupid results ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}.xlsx`,data:buf});
+  }catch(err){ if(err&&err.code==="declined")return; $("resMsg").textContent="The Excel file couldn't be made. Try again in a moment."; }
+};
+
+/* ---------- MODAL ---------- */
+function modal(html){$("modalCard").innerHTML=html;$("modal").hidden=false;const f=$("modalCard").querySelector("button:not(.ghost)");if(f)setTimeout(()=>f.focus(),50);}
+function closeModal(){$("modal").hidden=true;$("modalCard").innerHTML="";}
+$("modal").addEventListener("click",e=>{
+  const a=e.target.dataset.act;
+  if(e.target.id==="modal"||a==="close"){closeModal();return;}
+  if(a==="reset"){S=fresh();save();closeModal();$("teamName").value="";$("teamMembers").value="";go("start");return;}
+  const g=e.target.dataset.go;if(g){closeModal();go(g);}
+});
+
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

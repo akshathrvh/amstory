@@ -80,10 +80,11 @@ input{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px
     <form class="teamform" id="teamForm">
       <label for="teamName">Team name</label>
       <input id="teamName" placeholder="e.g. The Love Bureau" maxlength="40" autocomplete="off">
-      <label for="teamMembers">Detectives (optional)</label>
+      <label for="teamMembers">Detectives</label>
       <input id="teamMembers" placeholder="Names of everyone in your team" maxlength="160" autocomplete="off">
       <button type="submit" id="startBtn">Start the investigation</button>
-      <button type="button" class="ghost" id="restartBtn" hidden>Restart the game</button>
+      <p class="err" id="teamErr" role="status" style="margin:0" hidden></p>
+      <p class="small" id="saveNote" style="margin:0" hidden>Your team name, names and answers are saved for the organizers.</p>
     </form>
     <p class="small" style="text-align:center;margin-top:28px"><a href="#org" style="color:var(--soft)">Organizer</a></p>
   </div>
@@ -97,7 +98,7 @@ input{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px
 .stairs:hover rect.hit,.stairs:focus rect.hit{fill:#53b6fd}
 .stairs .st{font:700 11px Figtree,sans-serif;fill:var(--ink)}
 .stairs .mini circle{fill:var(--gold)}
-.stairs .mini text{font:700 11.25px Figtree,sans-serif;fill:#2b1a1c;text-anchor:middle;dominant-baseline:central}
+.stairs .mini text{font:700 12.4px Figtree,sans-serif;fill:#2b1a1c;text-anchor:middle;dominant-baseline:central}
 .stairs .mini.done circle{fill:var(--green)}
 #mapWrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px}
 #mapWrap #mapSvg,#mapSvg svg{display:block;width:100%;height:100%}
@@ -110,10 +111,10 @@ input{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px
 .pin circle{fill:var(--gold);transition:r .15s}
 .pin circle.tap{fill:transparent}
 .pin circle.dot{stroke:#fffaf4;stroke-width:2.5;filter:drop-shadow(0 0 1px #2b1a1c)}
-.pin:hover circle.dot,.pin.on circle.dot{r:15.5}
+.pin:hover circle.dot,.pin.on circle.dot{r:17}
 .pin circle.walk{fill:none;stroke:var(--rasp);stroke-width:2.6;stroke-dasharray:.1 5.2;stroke-linecap:round}
 .pin.done circle.dot{fill:var(--green)}
-.pin text{font:700 15px Figtree,sans-serif;fill:#2b1a1c;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin text{font:700 16.5px Figtree,sans-serif;fill:#2b1a1c;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .pin .lbl{font:700 10px Figtree,sans-serif;fill:var(--ink)}
 /* sticky-note popover */
 .pop{position:absolute;z-index:15;width:250px;max-width:calc(100% - 16px);padding:26px 14px 14px;font-family:Caveat,cursive;font-size:22px;line-height:1.15;color:#2b1a1c;box-shadow:3px 8px 18px #0005;animation:popIn .18s ease-out}
@@ -230,7 +231,7 @@ select{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12p
     <div class="orgBox">
       <strong>Solution: <span id="solTxt"></span></strong>
       <p class="small">Print each code on a small sign for its station, or brief the people who say it out loud.</p>
-      <button class="ghost" id="resetBtn" type="button">Reset this phone's game</button>
+      <button class="ghost" id="resetBtn" type="button">Reset the game on this phone</button>
     </div>
     <div class="orgBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:20px">Results <span id="resCount"></span></strong><button id="xlsBtn" type="button">Download Excel</button></div>
@@ -328,9 +329,9 @@ nav.tabs a.home{justify-content:center;border-right:1px solid var(--line)}nav.ta
 <script>
 {
 /* ---------- CONFIG (edit here) ---------- */
-const CFG={couple:["Akshath","Marina"],handIn:"the Detective Agency desk at the entrance",pin:"2412",colleaguePhone:"+49 000 0000000",
-  /* Paste your Google Apps Script web-app link here to collect results in a Google Sheet */
-  sheetUrl:""};
+const CFG={couple:["Akshath","Marina"],pin:"2412",colleaguePhone:"+49 000 0000000",
+  /* Paste the web-app link of save-to-github.gs here. Players and results then go to your private GitHub repository */
+  saveUrl:""};
 const [CA,CM]=CFG.couple;
 const WHO=["A colleague","A dog","The cousin","A stranger","A neighbour","A friend"];
 const WHERE=["On a bus","At a café","On a work trip","At work","In a supermarket queue","At someone else's wedding"];
@@ -389,7 +390,7 @@ function boot(data){
   S.found=(S.found||[]).filter(k=>byKey(k));
   window.claude?.hot?.snapshot?.(()=>S);
   $("introTxt").innerHTML=`A few years ago ${esc(CA)} and ${esc(CM)} found each other. Your job is to find out <b>who</b> was there, <b>what</b> item was part of the start of their relationship and <b>where</b> it happened.`;
-  $("teamName").value=S.team;$("teamMembers").value=S.members;
+  $("teamName").value=S.team;$("teamMembers").value=S.members;$("saveNote").hidden=HOSTED&&!CFG.saveUrl;flush();
   $("stops").innerHTML=ST.map(s=>`<li><i>${s.n}</i><span>${esc(s.name)} <em>· ${esc(s.room)}</em></span></li>`).join("");
   route();
 }
@@ -404,7 +405,7 @@ function route(){
   $("tabs").hidden=h==="start";document.body.dataset.view=h;
   document.querySelectorAll("#tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   $("startBtn").textContent=S.team||S.found.length?"Continue the investigation":"Start the investigation";
-  $("restartBtn").hidden=!(S.team||S.found.length||Object.keys(S.marks).length);
+  if(h!=="org"&&!$("orgPanel").hidden){$("orgPanel").hidden=true;$("pinForm").hidden=false;$("orgPin").value="";$("pinMsg").textContent="";}
   hidePop(true);
   if(h==="map") drawMap();
   if(h==="suspects") drawGrid();
@@ -414,15 +415,22 @@ function route(){
 addEventListener("hashchange",route);
 const go=v=>{if(location.hash==="#"+v)route();else location.hash=v;};
 
-$("teamForm").addEventListener("submit",e=>{e.preventDefault();S.team=$("teamName").value.trim();S.members=$("teamMembers").value.trim();save();go("map");});
+$("teamForm").addEventListener("submit",e=>{e.preventDefault();
+  const team=$("teamName").value.trim(),members=$("teamMembers").value.trim();
+  $("teamErr").hidden=!!(team&&members);
+  if(!team||!members){$("teamErr").textContent=!team?"Give your team a name first.":"Add the names of everyone in your team.";$(team?"teamMembers":"teamName").focus();return;}
+  const isNew=!S.team,changed=team!==S.team||members!==S.members;
+  S.team=team;S.members=members;save();
+  if(changed&&HOSTED)send({event:isNew?"Started":"Details changed",team,members,source:"phone"});
+  go("map");});
 
 /* ---------- MAP ---------- */
 let floor=0;
 function stairsSVG(label,target,x=250,y=188){
-  const w=target?70:66,h=72,list=ST.filter(s=>s.floor===target),per=3;
+  const w=target?70:66,h=76,list=ST.filter(s=>s.floor===target),per=3;
   const minis=list.map((s,i)=>{const row=Math.floor(i/per),n=Math.min(per,list.length-row*per),rows=Math.ceil(list.length/per);
-    const cx=x+w/2+(i%per-(n-1)/2)*20,cy=y+(rows>1?42.5:52)+row*19,d=S.found.includes(s.key);
-    return `<g class="mini${d?" done":""}"><circle cx="${cx}" cy="${cy}" r="8.75"/><text x="${cx}" y="${cy}">${d?"✓":s.n}</text></g>`}).join("");
+    const cx=x+w/2+(i%per-(n-1)/2)*20,cy=y+(rows>1?43.5:54)+row*20.5,d=S.found.includes(s.key);
+    return `<g class="mini${d?" done":""}"><circle cx="${cx}" cy="${cy}" r="9.6"/><text x="${cx}" y="${cy}">${d?"✓":s.n}</text></g>`}).join("");
   return `<g class="stairs" data-floor="${target}" tabindex="0" role="button" aria-label="Go ${label.toLowerCase()}">
     <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}"/>
     <path d="M${x+24} ${y+(list.length>per?16:18)}h6v-4h6v-4h6v-4h5" fill="none" stroke="#fffaf4" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -448,7 +456,7 @@ const lotus=(x,y)=>`<g transform="translate(${x} ${y})">${line(6,i=>`<ellipse cx
 const pool=(y,h)=>{const wave=f=>`M156 ${y+h*f}q6-4 12 0t12 0t12 0t12 0`;return `<rect x="148" y="${y}" width="64" height="${h}" rx="2" fill="#1299fb" stroke="#fffaf4" stroke-width="4"/><rect x="145.5" y="${y-2.5}" width="69" height="${h+5}" rx="3" fill="none" stroke="#2b1a1c" stroke-width="1"/>
   <path d="${wave(.17)}${wave(.5)}${wave(.83)}" fill="none" stroke="#c8e8ff" stroke-width="1.3" stroke-linecap="round"/>${lotus(170,y+h*.34)}${lotus(192,y+h*.67)}`;};
 const petals=(n,rad,len,w)=>line(n,i=>`<ellipse cx="0" cy="${-rad}" rx="${w}" ry="${len}" transform="rotate(${i*360/n})" fill="#fffaf4" stroke="#b9b2aa" stroke-width=".8"/>`);
-const fountain=(x,y)=>`<g transform="translate(${x} ${y}) scale(.75)"><circle r="44" fill="#91e17d" stroke="#5fae4c" stroke-width="1.5"/>${line(16,i=>`<circle cx="0" cy="-38" r="2.6" fill="${i%2?"#4fa63f":"#fea60e"}" transform="rotate(${i*22.5})"/>`)}
+const fountain=(x,y)=>`<g transform="translate(${x} ${y}) scale(.675)"><circle r="44" fill="#91e17d" stroke="#5fae4c" stroke-width="1.5"/>${line(16,i=>`<circle cx="0" cy="-38" r="2.6" fill="${i%2?"#4fa63f":"#fea60e"}" transform="rotate(${i*22.5})"/>`)}
   <circle r="32" fill="#5b5f66" stroke="#2b1a1c" stroke-width="1"/><circle r="28" fill="#1299fb"/>${petals(12,16,7,4.6)}<circle r="17" fill="#fffaf4"/><circle r="15" fill="none" stroke="#fb2e39" stroke-width="1.2"/><circle r="13" fill="#8fd0ff"/>${petals(8,8,4.6,3.6)}<circle r="8" fill="#fffaf4"/><circle r="6.4" fill="none" stroke="#91e17d" stroke-width="1.2"/><circle r="3.2" fill="#fea60e" stroke="#2b1a1c" stroke-width=".6"/></g>`;
 /* thin wall with a few round pillars; skip = the spot left free for a door */
 const colonnade=(y,skip,line=true)=>`<rect x="42" y="${y-2}" width="276" height="4" fill="#fffaf4"${line?` stroke="#2b1a1c" stroke-width="1"`:""}/>${[88,134,180,226,272].filter(x=>x!==skip).map(x=>`<circle cx="${x}" cy="${y}" r="5" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.2" fill="#fea60e"/>`).join("")}`;
@@ -456,7 +464,7 @@ const colonnade=(y,skip,line=true)=>`<rect x="42" y="${y-2}" width="276" height=
    is shared out between them. Furniture, tiles and numbers keep their size. On very wide, short
    screens the brick passages at the sides get wider instead. */
 /* smallest height, share of the extra height: the house gets most of it, split in proportion to its rooms */
-const AREAS={patio:[72,.06],dining:[76,.223],court:[126,.37],hall:[54,.158],entry:[44,.129],outside:[82,.06]};
+const AREAS={patio:[72,.06],dining:[65,.19],court:[126,.37],hall:[65,.19],entry:[44,.13],outside:[78,.06]};
 const MINH=Object.values(AREAS).reduce((a,[m])=>a+m,0);
 let L=null;
 function layout(){
@@ -466,8 +474,9 @@ function layout(){
   const H=Math.max(MINH,330/ar),W=Math.max(330,H*ar),a={};let y=0;
   for(const k in AREAS){const h=AREAS[k][0]+(H-MINH)*AREAS[k][1];a[k]={y,h,end:y+h};y+=h;}
   const o=(a.patio.h-72)/2;
-  at("bar",100,24+o);at("des",260,24+o);at("cou",96,a.court.y+a.court.h*.62);at("cpl",272,a.court.y+(a.court.h-72)/2);
-  at("jar",297,a.hall.y+23);at("lov",285,a.entry.y+a.entry.h/2);
+  const py=a.court.y+Math.max(28,(a.court.h-76)/2);
+  at("bar",100,24+o);at("des",260,24+o);at("cou",80,a.court.y+26+(a.court.h-26)/2);at("cpl",285,py);
+  at("jar",296,a.hall.y+a.hall.h/2);at("lov",296,a.entry.y+a.entry.h/2);
   // upstairs: the hall below in the same proportions and at the same height as on the ground floor,
   // with a floor as deep as the entrance gallery on three sides. q shrinks both a little so it fits the width.
   const q=(326-17.6)/(276+2*a.entry.h),u={w:276*q,h:a.hall.h*q,t:a.entry.h*q,y:a.hall.y};
@@ -483,10 +492,10 @@ function groundSVG(){
   return `<rect x="${180-W/2-1}" y="-1" width="${W+2}" height="${H+2}" fill="url(#pBrick)"/>
   <rect x="62" y="${cy}" width="76" height="13" rx="2" fill="#a5602c" stroke="#2b1a1c"/>${line(5,i=>`<circle cx="${71+i*14.5}" cy="${cy+6.5}" r="3" fill="${i%2?"#fffaf4":"#fea60e"}"/>`)}
   <rect x="222" y="${cy}" width="76" height="13" rx="2" fill="#fffaf4" stroke="#2b1a1c"/>${line(5,i=>`<circle cx="${231+i*14.5}" cy="${cy+6.5}" r="3.6" fill="${i%2?"#ff8f96":"#a5602c"}"/><circle cx="${231+i*14.5}" cy="${cy+6.5}" r="1.2" fill="#fffaf4"/>`)}
-  ${plant(180,16+o*.6)}${plant(180,48+o*1.2)}${name(24,8,48,"Patio")}
-  ${line(4,i=>plant(52+i*26,u.y+18)+plant(230+i*26,u.y+18))}${fountain(180,u.y+(u.h+10)/2)}${name(24,u.end-24,64,"Outside")}
-  <rect x="40" y="${d.y}" width="280" height="${d.h}" fill="url(#pDining)"/>${[140,190,240,290].map(x=>round(x,d.y+d.h*.28)).join("")}${[70,125,235,290].map(x=>round(x,d.y+d.h*.73)).join("")}${name(50,d.y+8,58,"Dining")}
-  ${room(c,"pCourt")}${pool(c.y+20,c.h-40)}${plant(133,c.y+38)}${plant(227,c.y+38)}${plant(132,c.end-15)}${plant(228,c.end-15)}${name(50,c.y+8,76,"Courtyard")}${stairsSVG("Upstairs",1,250,c.end-72)}
+  ${plant(180,24+o)}${plant(180,50+o)}${plant(38,50+o)}${plant(322,50+o)}${name(24,8,48,"Patio")}
+  ${line(4,i=>plant(52+i*26,u.y+18)+plant(230+i*26,u.y+18))}${fountain(180,u.y+(u.h+7)/2)}${name(24,u.end-24,64,"Outside")}
+  <rect x="40" y="${d.y}" width="280" height="${d.h}" fill="url(#pDining)"/>${[120,240,290].map(x=>round(x,d.y+d.h*.27)).join("")}${[70,120,240,290].map(x=>round(x,d.y+d.h*.73)).join("")}${name(50,d.y+8,58,"Dining")}
+  ${room(c,"pCourt")}${pool(c.y+20,c.h-40)}${plant(131,c.y+38)}${plant(229,c.y+38)}${plant(131,c.end-24)}${plant(229,c.end-24)}${name(50,c.y+8,76,"Courtyard")}${stairsSVG("Upstairs",1,250,c.end-76)}
   ${room(h,"pHall")}${name(50,h.y+8,44,"Hall")}
   ${room(e,"pEntry")}${name(50,e.y+8,114,"Entrance gallery")}
   ${door(180,c.y)}${door(180,h.y)}${door(180,e.y)}${colonnade(d.y,0,false)}${colonnade(e.end,180)}${wall(33.2)}${wall(318)}${door(180,e.end)}`;
@@ -499,12 +508,12 @@ function upperSVG(){
   <path d="M${l} ${y}H${x}V${y2}H${x2}V${y}H${rr}V${b}H${l}Z" fill="url(#pUp)"/>
   ${plant(l+12,b-12)}${plant(rr-12,b-12)}
   ${railing(x,y,h)}${railing(x2,y,h)}<rect x="${x-4}" y="${y2-3}" width="${w+8}" height="7" fill="#fffaf4" stroke="#2b1a1c" stroke-width="1"/>
-  ${outer(l,y,rr-l,b-y+8)}${balcony(l,b,rr-l)}${stairsSVG("Downstairs",0,rr+8.8-66,y-8.8-72)}`;
+  ${outer(l,y,rr-l,b-y+8)}${balcony(l,b,rr-l)}${stairsSVG("Downstairs",0,rr+8.8-66,y-8.8-76)}`;
 }
 function drawMap(){
   layout();
   const pins=ST.filter(s=>s.floor===floor).map(s=>{const d=S.found.includes(s.key);
-    return `<g class="pin${d?" done":""}${s.roam?" roam":""}" data-k="${s.key}" tabindex="0" role="button" aria-label="Station ${s.n}: ${esc(s.name)}"><circle class="tap" cx="${s.x}" cy="${s.y}" r="24"/>${s.roam?`<circle cx="${s.x}" cy="${s.y}" r="23" fill="#fffaf1" style="fill:#fffaf1"/><circle class="walk" cx="${s.x}" cy="${s.y}" r="19.8"/>`:""}<circle class="dot" cx="${s.x}" cy="${s.y}" r="13.75"/><text x="${s.x}" y="${s.y}">${d?"✓":s.n}</text></g>`}).join("");
+    return `<g class="pin${d?" done":""}${s.roam?" roam":""}" data-k="${s.key}" tabindex="0" role="button" aria-label="Station ${s.n}: ${esc(s.name)}"><circle class="tap" cx="${s.x}" cy="${s.y}" r="26"/>${s.roam?`<circle cx="${s.x}" cy="${s.y}" r="25" fill="#fffaf1" style="fill:#fffaf1"/><circle class="walk" cx="${s.x}" cy="${s.y}" r="21.6"/>`:""}<circle class="dot" cx="${s.x}" cy="${s.y}" r="15.1"/><text x="${s.x}" y="${s.y}">${d?"✓":s.n}</text></g>`}).join("");
   $("mapSvg").innerHTML=`<svg viewBox="${L.vb[floor].join(" ")}" role="img" aria-label="${floor?"Upstairs":"Ground floor"} plan of Agaram Palace">${MAPDEFS}${floor?upperSVG():groundSVG()}${pins}</svg>`;
 }
 
@@ -594,7 +603,7 @@ $("solveBtn").onclick=()=>{
 };
 function drawWin(){
   $("wWho").textContent=SOLUTION.who;$("wWhere").textContent=SOLUTION.where;$("wWhat").textContent=SOLUTION.what;
-  $("winTicket").innerHTML=`<b>${esc(S.won.team)}</b>${S.members?` (${esc(S.members)})`:""} solved the case at <b>${esc(S.won.time)}</b>.<br>Show this screen at ${esc(CFG.handIn)} to enter the prize draw.`;
+  $("winTicket").innerHTML=`<b>${esc(S.won.team)}</b>${S.members?` (${esc(S.members)})`:""} solved the case at <b>${esc(S.won.time)}</b>.<br><b>Go to the station to collect your prize!</b> Show them this screen.`;
 }
 
 /* ---------- ORGANIZER ---------- */
@@ -602,22 +611,36 @@ $("pinForm").addEventListener("submit",e=>{e.preventDefault();if($("orgPin").val
   $("solTxt").textContent=`${SOLUTION.who} · ${SOLUTION.what} · ${SOLUTION.where}`;
   $("codes").innerHTML=ST.map(s=>`<div><i>Station ${s.n}</i><b>${esc(s.code)}</b><span>${esc(s.name)}</span><p class="small" style="margin:6px 0 0">${esc(s.how)}</p></div>`).join("");
  }else $("pinMsg").textContent="Wrong PIN.";});
-$("restartBtn").onclick=()=>modal(`<h3>Restart the game?</h3><p>Your team name, unlocked clues, crossed-out suspects and photo on this phone are deleted, and you start from the beginning.</p><div class="acts"><button class="ghost" data-act="close">Cancel</button><button data-act="reset">Restart</button></div>`);
-$("resetBtn").onclick=()=>modal(`<h3>Reset this phone?</h3><p>All unlocked clues, crossings, the photo and the result on this phone are deleted.</p><div class="acts"><button class="ghost" data-act="close">Cancel</button><button data-act="reset">Reset</button></div>`);
+$("resetBtn").onclick=()=>modal(`<h3>Reset this phone?</h3><p>All unlocked clues, crossings, team details and the result on this phone are deleted. Entries already saved stay saved.</p><div class="acts"><button class="ghost" data-act="close">Cancel</button><button data-act="reset">Reset</button></div>`);
 
 /* ---------- RESULTS (shared database + Excel) ---------- */
 const pad=n=>String(n).padStart(2,"0");
 const stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 const dbP=window.claude?.use?window.claude.use("db"):Promise.resolve(null);
 const HOSTED=!window.claude; /* true on GitHub Pages or any other host */
-async function sheetSave(rec){
-  if(!CFG.sheetUrl)throw new Error("no sheet");
-  await fetch(CFG.sheetUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify({timestamp:rec.time,team:rec.team,members:rec.members,who:rec.who,what:rec.what,where:rec.where,correct:rec.correct?"Yes":"No",recorded:rec.source==="desk"?"At the desk":"From phone"})});
+/* Entries wait on the phone until they are sent, so bad Wi-Fi doesn't lose them */
+const OUT="cupid-outbox-v1";
+const box=()=>{try{return JSON.parse(localStorage.getItem(OUT)||"[]")}catch(e){return[]}};
+const setBox=b=>{try{localStorage.setItem(OUT,JSON.stringify(b))}catch(e){}};
+let sending=false;
+async function flush(){
+  if(!CFG.saveUrl||sending)return;sending=true;
+  try{for(let b=box();b.length;b=box()){
+    await fetch(CFG.saveUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(b[0])});
+    setBox(box().filter(x=>x.id!==b[0].id));
+  }}catch(e){/* offline: tried again when the connection is back */}
+  sending=false;
 }
+function send(rec){
+  const id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+  const correct=rec.event==="Solve"?(rec.correct?"Yes":"No"):"";
+  setBox(box().concat({id,timestamp:stamp(new Date()),event:rec.event,team:rec.team,members:rec.members,who:rec.who||"",what:rec.what||"",where:rec.where||"",correct,recorded:rec.source==="desk"?"At the desk":"From phone"}));
+  return flush();
+}
+addEventListener("online",flush);setInterval(flush,30000);
 async function saveResult(rec){
+  if(HOSTED){send({...rec,event:"Solve"});return;}
   const d=new Date();rec={...rec,ts:d.getTime(),time:stamp(d)};
-  if(HOSTED){try{await sheetSave(rec);}catch(e){} return;}
   try{const db=await dbP;if(db)await db.collection("results").add(rec);}catch(e){/* guests without write access: the desk records them */}
 }
 let rows=[],resUnsub=null;
@@ -626,8 +649,8 @@ async function startResults(){
   fillSel("dWho",WHO);fillSel("dWhere",WHERE);fillSel("dWhat",WHAT);
   if(HOSTED){
     $("xlsBtn").hidden=true;document.querySelector(".res").closest(".scroll").hidden=true;$("resCount").textContent="";
-    $("resMsg").innerHTML=CFG.sheetUrl?"Every Solve press is sent to your <b>Google Sheet</b>. Open it to follow along live, and use <b>File → Download → Microsoft Excel</b> for an Excel copy.":"Results aren't being collected yet: no Google Sheet is connected. Use the desk form below only after connecting one, or note winners by hand.";
-    if(!CFG.sheetUrl)$("deskForm").hidden=true;
+    $("resMsg").textContent=CFG.saveUrl?"Every team's details and every Solve press are saved to players.csv in your private GitHub repository."+(box().length?` ${box().length} entries on this phone are still waiting for a connection.`:""):"Nothing is being saved yet: the connection to GitHub isn't set up. Until then, note winners by hand.";
+    if(!CFG.saveUrl)$("deskForm").hidden=true;
     return;
   }
   loadXLSX().catch(()=>{xlsxP=null;});
@@ -653,7 +676,7 @@ $("deskForm").addEventListener("submit",async e=>{e.preventDefault();
   const rec={team:$("dTeam").value.trim(),members:$("dMembers").value.trim(),who:$("dWho").value,where:$("dWhere").value,what:$("dWhat").value,source:"desk"};
   if(!rec.team||!rec.who||!rec.where||!rec.what){$("deskMsg").textContent="Fill in the team name and all three answers.";return;}
   rec.correct=rec.who===SOLUTION.who&&rec.where===SOLUTION.where&&rec.what===SOLUTION.what;
-  if(HOSTED){try{const d=new Date();await sheetSave({...rec,ts:d.getTime(),time:stamp(d)});$("deskMsg").textContent=`Saved: ${rec.team} (${rec.correct?"correct":"wrong"}).`;$("deskForm").reset();}catch(err){$("deskMsg").textContent="Couldn't save. Check the connection and try again.";}return;}
+  if(HOSTED){await send({...rec,event:"Solve"});$("deskMsg").textContent=box().length?`Saved on this phone: ${rec.team}. It's sent when the connection is back.`:`Saved: ${rec.team} (${rec.correct?"correct":"wrong"}).`;$("deskForm").reset();return;}
   const db=await dbP;if(!db){$("deskMsg").textContent="Saving isn't available in this view.";return;}
   try{const d=new Date();await db.collection("results").add({...rec,ts:d.getTime(),time:stamp(d)});
     $("deskMsg").textContent=`Saved: ${rec.team} (${rec.correct?"correct":"wrong"}).`;$("deskForm").reset();}
